@@ -1,4 +1,5 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
+import type { Attendance } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 @Injectable()
 export class AttendanceService {
@@ -11,16 +12,38 @@ export class AttendanceService {
   }
   // Bulk: [{enrollmentId, status, note}] + classId + sessionDate
   async bulk(dto: any) {
-    const date = new Date(dto.sessionDate);
+    const { classId, sessionDate } = dto;
+    const date = new Date(sessionDate);
     if (isNaN(date.getTime())) throw new BadRequestException('sessionDate khong hop le (YYYY-MM-DD)');
-    const results: any[] = [];
-    for (const item of dto.items || []) {
-      results.push(await this.prisma.attendance.upsert({
-        where: { uq_attendance_session: { enrollmentId: item.enrollmentId, sessionDate: date } },
-        update: { status: item.status, note: item.note || null },
-        create: { enrollmentId: item.enrollmentId, classId: dto.classId, sessionDate: date, status: item.status, note: item.note || null },
-      }));
+
+    const items = dto.items ?? [];
+    if (!Array.isArray(items)) throw new BadRequestException('Danh sách điểm danh không hợp lệ.');
+    if (!items.length) return { date: sessionDate, count: 0, items: [] };
+
+    if (typeof classId !== 'string' || !classId ||
+        items.some(item => typeof item?.enrollmentId !== 'string' || !item.enrollmentId)) {
+      throw new BadRequestException('Thiếu lớp hoặc mã ghi danh hợp lệ.');
     }
-    return { date: dto.sessionDate, count: results.length, items: results };
+
+    const enrollmentIds = [...new Set<string>(items.map(item => item.enrollmentId))];
+    return this.prisma.$transaction(async tx => {
+      const enrollments = await tx.enrollment.findMany({
+        where: { classId, id: { in: enrollmentIds } },
+        select: { id: true },
+      });
+      if (enrollments.length !== enrollmentIds.length) {
+        throw new BadRequestException('Có ghi danh không thuộc lớp đang điểm danh.');
+      }
+
+      const results: Attendance[] = [];
+      for (const { enrollmentId, status, note } of items) {
+        results.push(await tx.attendance.upsert({
+          where: { uq_attendance_session: { enrollmentId, sessionDate: date } },
+          update: { classId, status, note: note || null },
+          create: { enrollmentId, classId, sessionDate: date, status, note: note || null },
+        }));
+      }
+      return { date: sessionDate, count: results.length, items: results };
+    });
   }
 }
