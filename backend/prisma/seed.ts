@@ -59,7 +59,7 @@ async function main() {
   const classData = [
     { code: 'ENG-A1-01', course: 0, teacher: 0, room: 0, max: 25, start: '2026-11-02', schedules: [{ weekday: 2, startTime: '18:00', endTime: '20:00' }, { weekday: 4, startTime: '18:00', endTime: '20:00' }, { weekday: 6, startTime: '18:00', endTime: '20:00' }] },
     { code: 'ENG-A2-01', course: 1, teacher: 0, room: 1, max: 25, start: '2026-11-03', schedules: [{ weekday: 3, startTime: '18:00', endTime: '20:00' }, { weekday: 5, startTime: '18:00', endTime: '20:00' }] },
-    { code: 'KOR-01', course: 2, teacher: 1, room: 1, max: 20, start: '2026-11-02', schedules: [{ weekday: 2, startTime: '19:00', endTime: '21:00' }, { weekday: 5, startTime: '19:00', endTime: '21:00' }] },
+    { code: 'KOR-01', course: 2, teacher: 1, room: 1, max: 20, start: '2026-11-02', schedules: [{ weekday: 2, startTime: '19:00', endTime: '21:00' }, { weekday: 5, startTime: '16:00', endTime: '18:00' }] },
     { code: 'MOS-01', course: 3, teacher: 3, room: 2, max: 30, start: '2026-11-07', schedules: [{ weekday: 7, startTime: '08:00', endTime: '11:00' }, { weekday: 1, startTime: '08:00', endTime: '11:00' }] },
     { code: 'PY-01', course: 4, teacher: 2, room: 2, max: 25, start: '2026-11-03', schedules: [{ weekday: 3, startTime: '18:30', endTime: '20:30' }, { weekday: 6, startTime: '18:30', endTime: '20:30' }] },
     { code: 'DESIGN-01', course: 5, teacher: 4, room: 3, max: 20, start: '2026-11-04', schedules: [{ weekday: 4, startTime: '18:00', endTime: '20:30' }, { weekday: 7, startTime: '13:30', endTime: '16:00' }] },
